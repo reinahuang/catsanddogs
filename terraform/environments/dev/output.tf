@@ -9,7 +9,7 @@ output "existing_vpcs" {
   value = [
     for vpc in data.alicloud_vpcs.existing.vpcs : {
       id         = vpc.id
-      name       = vpc.name
+      name       = vpc.vpc_name
       cidr_block = vpc.cidr_block
     }
   ]

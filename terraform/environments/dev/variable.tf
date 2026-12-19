@@ -9,13 +9,13 @@ variable "environment" {
 
 variable "vpcs" {
   description = "List of VPCs to create"
-  type        = list(object({
+  type = list(object({
     vpc_name   = string
     cidr_block = string
-    subnets    = list(object({
-      subnet_name        = string
-      cidr_block         = string
-      availability_zone  = optional(string, "cn-shanghai-g") # Default to cn-shanghai-g if not provided
+    subnets = list(object({
+      subnet_name       = string
+      cidr_block        = string
+      availability_zone = optional(string, "cn-shanghai-g") # Default to cn-shanghai-g if not provided
     }))
   }))
 }
