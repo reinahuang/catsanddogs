@@ -26,4 +26,9 @@ variable "region" {
   default     = "cn-shanghai"
 }
 
+variable "owner" {
+  type        = string
+  description = "Owner of the resources"
+  default     = "tf-lab"
+}
 
