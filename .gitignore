@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 *.so
 
 # 2. Python 环境与依赖库（本地虚拟环境）
@@ -29,3 +30,4 @@ Thumbs.db
 
 ##6. secret文件
 k8s/*secret*.yaml
+secrets.tfvars
