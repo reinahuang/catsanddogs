@@ -118,6 +118,67 @@ def validate_inventory(vswitches):
 
     print("Validation passed: All VSwitch IDs are unique.")
 
+def get_managed_vswitches(environment="dev"):
+    """Read managed vSwitches from Terraform state."""
+
+    terraform_dir = get_terraform_dir(environment)
+
+    result = subprocess.run(
+        ["terraform", "show", "-json"],
+        cwd=terraform_dir,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+
+    state = json.loads(result.stdout)
+
+    resources = state["values"]["root_module"]["resources"]
+
+    managed_vswitches = [
+        {
+            "address": r["address"],
+            "key": r["index"],
+            "vswitch_id": r["values"]["id"],
+            "vswitch_name": r["values"]["vswitch_name"],
+            "vpc_id": r["values"]["vpc_id"],
+            "cidr_block": r["values"]["cidr_block"],
+        }
+        for r in resources
+        if r["mode"] == "managed"
+        and r["type"] == "alicloud_vswitch"
+    ]
+
+    return managed_vswitches
+
+
+def find_import_candidates(cloud_vswitches, managed_vswitches):
+    """Find vSwitches not managed by the current Terraform state."""
+
+    # Build an index of cloud resources
+    cloud_map = {
+        item["VSwitchId"]: item
+        for item in cloud_vswitches
+    }
+
+    # Extract Terraform-managed resource IDs
+    managed_ids = {
+        vswitch["vswitch_id"]
+        for vswitch in managed_vswitches
+    }
+
+    # Calculate the set difference
+    #Dictionary 的 Key 天然具有唯一性,所以不用去重set(cloud_map.keys())
+    candidate_ids = cloud_map.keys() - managed_ids
+
+    # Retrieve complete resource records
+    import_candidates = [
+        cloud_map[vid] for vid in sorted(candidate_ids)
+    ]
+
+    return import_candidates
+
 
 def main():
     vswitches = fetch_all_vswitches()

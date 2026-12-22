@@ -7,6 +7,7 @@ from scripts.discover_resources import (
     get_terraform_dir,
     validate_inventory,
     PROJECT_ROOT,
+    find_import_candidates,
 )
 
 
@@ -146,3 +147,33 @@ def test_fetch_all_vswitches_pagination():
             call(2, 2),
             call(3, 2),
         ]
+
+
+@pytest.mark.parametrize(
+    "cloud_ids, managed_ids, expected_ids",
+    [
+        (["A", "B", "C"], ["A"], ["B", "C"]),
+        (["A", "B", "C"], ["A", "B", "C"], []),
+        (["A", "B", "C"], [], ["A", "B", "C"]),
+        ([], [], []),
+    ],
+    ids=[
+        "partially-managed",
+        "fully-managed",
+        "none-managed",
+        "empty-inventory",
+    ],
+)
+def test_find_import_candidates(cloud_ids, managed_ids, expected_ids):
+
+    # Arrange
+    cloud = [{"VSwitchId": vid} for vid in cloud_ids]
+
+    managed = [{"vswitch_id": vid} for vid in managed_ids]
+
+    # Act
+    result = find_import_candidates(cloud, managed)
+
+    # Assert
+    assert [v["VSwitchId"] for v in result] == expected_ids
+ 
