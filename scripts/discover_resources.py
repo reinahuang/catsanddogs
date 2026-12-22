@@ -1,8 +1,32 @@
 #Terraform Lab 02.5 — AI-Assisted Infrastructure Adoption
-
+from pathlib import Path
 import json
 import subprocess
 from collections import Counter
+
+#print(f"Current module name: {__name__}")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+def get_terraform_dir(environment="dev"):
+    """Return the Terraform working directory."""
+
+    allowed_envs = {"dev", "test", "prod"}
+
+    if environment not in allowed_envs:
+        raise ValueError(f"Invalid environment: {environment}")
+
+    terraform_dir = (
+        PROJECT_ROOT / "terraform" / "environments" / environment
+    )
+
+    # 确认目标目录真实存在
+    if not terraform_dir.is_dir():
+        raise FileNotFoundError(
+            f"Terraform directory not found: {terraform_dir}"
+        )
+
+    return terraform_dir
 
 
 def fetch_page(page_number, page_size=2):
@@ -95,11 +119,9 @@ def validate_inventory(vswitches):
     print("Validation passed: All VSwitch IDs are unique.")
 
 
-
-if __name__ == "__main__":
+def main():
     vswitches = fetch_all_vswitches()
     validate_inventory(vswitches)
-
     print(f"\nTotal vSwitches: {len(vswitches)}")
 
     for v in vswitches:
@@ -108,3 +130,6 @@ if __name__ == "__main__":
             v["VSwitchName"],
             v["CidrBlock"]
         )
+##执行入口设计
+if __name__ == "__main__":
+    main()
