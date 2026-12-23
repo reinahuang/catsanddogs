@@ -48,8 +48,8 @@ def load_allowed_imports(allowed_path):
         allowed_path.read_text(encoding="utf-8")
     )
 
-    if not isinstance(allowed, dict) or not allowed:
-        raise ValueError("Invalid or empty allowed file")
+    if not isinstance(allowed, dict):
+        raise ValueError("Allowed scope must be valid and type is dictionary")
 
     for address, import_id in allowed.items():
         if not isinstance(address, str) or not address.strip():
@@ -146,8 +146,8 @@ def main():
 
     parser.add_argument(
         "--allowed",
-        required=True,
-        help="Path to allowed import mappings"
+        default=None,
+        help="Optional path to allowed import mappings"
     )
 
     args = parser.parse_args()
@@ -155,7 +155,10 @@ def main():
     try:
         plan = load_terraform_plan(args.plan)
 
-        allowed = load_allowed_imports(args.allowed)
+        if args.allowed is None:
+            allowed = {}
+        else:
+            allowed = load_allowed_imports(args.allowed)
 
         validate_import_plan(plan, allowed)
 
