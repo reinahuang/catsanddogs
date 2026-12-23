@@ -28,3 +28,7 @@ override.tf.json
 .terraformrc
 terraform.rc
 *.tfplan
+
+#7.  inventory 文件（用于资源发现和导入）
+# Generated inventory and configuration artifacts
+/artifacts/

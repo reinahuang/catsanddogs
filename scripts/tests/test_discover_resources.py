@@ -8,6 +8,7 @@ from scripts.discover_resources import (
     validate_inventory,
     PROJECT_ROOT,
     find_import_candidates,
+    validate_logical_keys,
 )
 
 
@@ -177,3 +178,51 @@ def test_find_import_candidates(cloud_ids, managed_ids, expected_ids):
     # Assert
     assert [v["VSwitchId"] for v in result] == expected_ids
  
+
+def test_same_name_different_ids():
+    """Reject vSwitches with the same name but different IDs."""
+
+    cloud = [
+        {"VSwitchId": "vsw-001", "VSwitchName": "subnet_1"},
+        {"VSwitchId": "vsw-002", "VSwitchName": "subnet_1"},
+    ]
+
+    managed = [
+        {"vswitch_id": "vsw-001"}
+    ]
+    
+    # Act
+    result = find_import_candidates(cloud, managed)
+
+    # Assert
+    assert len(result) == 1
+    assert result[0]["VSwitchId"] == "vsw-002"
+    
+
+def test_logical_key_conflict():
+    """Reject candidates conflicting with managed resources."""
+
+    managed = [
+        {"key": "vpc_1-subnet_1"}
+    ]
+
+    result = {
+        "vpc_1-subnet_1": {}
+    }
+
+    with pytest.raises(ValueError, match="Logical key conflicts"):
+        validate_logical_keys(managed, result)
+
+
+def test_no_logical_key_conflict():
+    """Accept candidates without logical key conflicts."""
+
+    managed = [
+        {"key": "vpc_1-subnet_1"}
+    ]
+
+    result = {
+        "vpc_1-subnet_2": {}
+    }
+
+    validate_logical_keys(managed, result)
