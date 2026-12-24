@@ -2,8 +2,7 @@
 usage:
 python scripts/review_plan.py \
   --plan terraform/environments/dev/bulk-import-vswitch.tfplan \
-  --allowed allowed/dev-vswitch-import.json
-
+  --allowed terraform/allowed/dev-vswitch-import.json
 echo $?
 '''
 
