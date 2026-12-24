@@ -1,5 +1,0 @@
-{
-  "alicloud_vswitch.subnet[\"vpc_1-subnet_2\"]": "vsw-uf6ugjrvvwkq7rh8qawx7",
-  "alicloud_vswitch.subnet[\"vpc_1-subnet_3\"]": "vsw-uf6fe1t0ld4zudwhvhd9q",
-  "alicloud_vswitch.subnet[\"vpc_2-subnet_2\"]": "vsw-uf6rqf687cu9c068gr4dg"
-}
