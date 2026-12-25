@@ -48,4 +48,5 @@ locals {
       vpc_id       = alicloud_vpc.vpc_2.id
     }
   }
+
 }

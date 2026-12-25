@@ -3,6 +3,7 @@
 #查看用terraform providers schema -json |jq 'keys'
 resource "alicloud_vswitch" "subnet" {
   for_each     = local.vswitches
+  #默认迭代器的名字叫each：iterator = each
   
   vswitch_name = each.value.vswitch_name
   cidr_block   = each.value.cidr_block
