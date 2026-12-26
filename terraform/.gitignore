@@ -1,5 +1,6 @@
 # 1. 本地插件与初始化缓存目录（体积大，每次 init 可重新下载）
 **/.terraform/*
+.terraform/
 
 # 2. 状态文件（核心敏感：里面直接包含生成的 AccessKey Secret 等明文敏感数据）
 *.tfstate

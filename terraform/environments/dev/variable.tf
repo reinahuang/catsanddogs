@@ -32,3 +32,13 @@ variable "owner" {
   default     = "tf-lab"
 }
 
+variable "provider_sts" {
+  type = object({
+    access_key_id     = string
+    access_key_secret = string
+    security_token    = string
+  })
+  ##不显示敏感信息
+  sensitive = true
+  ephemeral = true
+}

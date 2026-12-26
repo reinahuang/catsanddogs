@@ -1,7 +1,9 @@
+
+
 provider "alicloud" {
   region = "cn-shanghai"
-  # Profile: Use the default profile from ~/.aliyun/config.json
-  # RAM user: use the default user in aliyun configure list
-  profile = "terraform-dev"
-  #profile = "default"
+  #profile = "terraform-dev"
+  access_key     = var.provider_sts.access_key_id
+  secret_key     = var.provider_sts.access_key_secret
+  security_token = var.provider_sts.security_token
 }
