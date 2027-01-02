@@ -2,13 +2,45 @@
 set +x
 set -euo pipefail
 umask 077
-if [[ ${1:-} != dev || $# -lt 2 || $2 == -* ]]; then
-    echo 'Usage: scripts/tf-wrapper.sh dev <command> [options]' >&2
+
+# Validate arguments
+if [[ $# -lt 2 || ${2:-} == -* ]]; then
+    echo 'Usage: scripts/tf-wrapper.sh <dev|iam> <command> [options]' >&2
     exit 1
 fi
-shift
+
+# Resolve repository root
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
-cd "$root/terraform/environments/dev"
+
+# Select Terraform target
+target="$1"
+shift
+
+
+case "$target" in
+    dev)
+        workdir="$root/terraform/environments/dev"
+        backend_profile="terraform-backend-dev"
+        provider_profile="terraform-dev"
+        ;;
+
+    iam)
+        workdir="$root/terraform/iam"
+        backend_profile="terraform-backend-iam"
+        provider_profile="terraform-iam-admin"
+        ;;
+
+    *)
+        echo "ERROR: Unsupported target: $target" >&2
+        exit 1
+        ;;
+esac
+
+cd "$workdir"
+
+echo "Terraform target: $target" >&2
+echo "Working directory: $workdir" >&2
+
 [[ ${TF_WORKSPACE:-default} == default && -z ${TF_DATA_DIR:-} ]] || exit 1
 export TF_WORKSPACE=default
 unset ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_SECURITY_TOKEN
@@ -35,8 +67,11 @@ get_sts_credentials() {
         else error("Incomplete STS credentials for " + $p) end
     ' "$HOME/.aliyun/config.json"
 }
-backend=$(get_sts_credentials terraform-backend-dev)
-provider=$(get_sts_credentials terraform-dev)
+
+##改成对应profile参数
+backend=$(get_sts_credentials "$backend_profile")
+provider=$(get_sts_credentials "$provider_profile")
+
 ALIBABA_CLOUD_ACCESS_KEY_ID=$(jq -er .access_key_id <<< "$backend")
 ALIBABA_CLOUD_ACCESS_KEY_SECRET=$(jq -er .access_key_secret <<< "$backend")
 ALIBABA_CLOUD_SECURITY_TOKEN=$(jq -er .security_token <<< "$backend")
@@ -46,5 +81,7 @@ if [[ "$ALIBABA_CLOUD_ACCESS_KEY_ID" == "$(jq -er .access_key_id <<< "$provider"
 fi
 export ALIBABA_CLOUD_ACCESS_KEY_ID ALIBABA_CLOUD_ACCESS_KEY_SECRET ALIBABA_CLOUD_SECURITY_TOKEN
 export TF_VAR_provider_sts="$provider"
+#清理中间变量unset backend, unset provider
 unset backend provider
+#exec 会使用新的程序terraform替换当前 Shell 进程
 exec terraform "$@"

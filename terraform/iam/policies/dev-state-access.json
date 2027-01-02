@@ -1,0 +1,41 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "oss:ListObjects",
+      "Resource": "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01",
+      "Condition": {
+        "StringLike": {
+          "oss:Prefix": [
+            "dev/*"
+          ]
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "oss:GetObject",
+        "oss:PutObject"
+      ],
+      "Resource": [
+        "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01/dev/terraform.tfstate",
+        "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01/dev/backend-probe/terraform.tfstate"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "oss:GetBucketInfo",
+      "Resource": "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "oss:GetObjectAcl",
+      "Resource": [
+        "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01/dev/terraform.tfstate",
+        "acs:oss:*:1376756018818626:catsanddogs-terraform-remote-state01/dev/backend-probe/terraform.tfstate"
+      ]
+    }
+  ]
+}

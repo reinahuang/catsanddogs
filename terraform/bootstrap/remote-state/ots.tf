@@ -36,3 +36,20 @@ resource "alicloud_ots_table" "state_lock" {
     prevent_destroy = true
   }
 }
+
+resource "alicloud_ots_table" "iam_state_lock" {
+  instance_name = alicloud_ots_instance.state_lock.name
+  table_name    = "terraform_iam_locks"
+
+  max_version  = 1
+  time_to_live = -1
+
+  primary_key {
+    name = "LockID"
+    type = "String"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

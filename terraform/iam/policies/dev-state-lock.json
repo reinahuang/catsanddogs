@@ -1,0 +1,15 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ots:DescribeTable",
+        "ots:PutRow",
+        "ots:GetRow",
+        "ots:DeleteRow"
+      ],
+      "Resource": "acs:ots:cn-shanghai:1376756018818626:instance/cd-tflock-01/table/terraform_locks"
+    }
+  ]
+}
